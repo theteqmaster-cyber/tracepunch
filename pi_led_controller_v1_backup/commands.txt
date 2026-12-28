@@ -1,0 +1,31 @@
+===========================================================
+RASPBERRY PI LED CONTROLLER - QUICK COMMAND CHEATSHEET
+===========================================================
+
+1. INSTALL PACKAGES (Run once on the Raspberry Pi):
+-----------------------------------------------------------
+sudo apt update
+sudo apt install -y python3-gpiozero python3-tk
+
+
+2. RUN THE APP:
+-----------------------------------------------------------
+python3 app.py
+
+
+3. (OPTIONAL) RUN IN BACKGROUND:
+-----------------------------------------------------------
+python3 app.py &
+
+
+4. IF PERMISSION ERROR ON GPIO (rare on Raspberry Pi OS):
+-----------------------------------------------------------
+sudo usermod -a -G gpio $USER
+(Then log out and back in)
+
+
+5. TEST RUNNING LOCALLY ON PC (WITHOUT PI):
+-----------------------------------------------------------
+python3 app.py
+(The app detects you are on PC and runs in Virtual Mode so you can preview the UI!)
+===========================================================

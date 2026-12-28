@@ -1,0 +1,42 @@
+======================================================================
+RASPBERRY PI SENTINEL (CCTV + LED CONTROLLER) - COMMAND CHEATSHEET
+======================================================================
+
+1. INSTALL PACKAGES (Run once on the Raspberry Pi):
+----------------------------------------------------------------------
+sudo apt update
+sudo apt install -y python3-gpiozero python3-tk python3-opencv python3-picamera2
+
+
+2. TEST / VERIFY DETECTED CAMERAS (Optional):
+----------------------------------------------------------------------
+# For modern Raspberry Pi OS (Bookworm / Bullseye):
+rpicam-hello --list-cameras
+# or
+libcamera-hello --list-cameras
+
+# Quick 2-second visual camera test:
+rpicam-hello -t 2000
+
+
+3. RUN THE APPLICATION:
+----------------------------------------------------------------------
+python3 app.py
+
+
+4. (ALTERNATIVE) RUN WITH LIBCAMERIFY (If Picamera2 isn't installed):
+----------------------------------------------------------------------
+libcamerify python3 app.py
+
+
+5. PERMISSIONS (If camera or GPIO access is restricted):
+----------------------------------------------------------------------
+sudo usermod -a -G video,gpio $USER
+(Then log out and log back in)
+
+
+6. LOCAL PC TESTING (WITHOUT PI HARDWARE):
+----------------------------------------------------------------------
+python3 app.py
+(Runs automatically in Virtual Simulation Mode with Simulated CCTV feed!)
+======================================================================
