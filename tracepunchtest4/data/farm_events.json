@@ -1,0 +1,113 @@
+{
+  "system_info": {
+    "node_id": "TRACEPUNCH-SENTINEL-04",
+    "location_base": "Harare, Zimbabwe",
+    "version": "4.2.0-AgriSentinel",
+    "video_recording_enabled": false,
+    "logging_policy": "Zero-footprint optical sensor fusion & farmer action telemetry"
+  },
+  "summary": {
+    "total_events": 5,
+    "garden_watered_count": 0,
+    "farmer_in_garden_count": 3,
+    "last_event_time": "2026-10-07 21:52:45",
+    "last_event_type": "FARMER_IN_GARDEN"
+  },
+  "events": [
+    {
+      "id": "EVT-0001",
+      "timestamp": "2026-10-07T15:21:01.273621",
+      "display_time": "2026-10-07 15:21:01",
+      "event_type": "SYSTEM_STARTUP",
+      "title": "Sentinel Node Initialized",
+      "source": "Core Sentinel Engine",
+      "farmer_action": "System Armed // Monitoring Active",
+      "gps": {
+        "coordinates": "-17.825166, 31.053028",
+        "status": "Harare Base Node",
+        "location_name": "Harare Agricultural Node"
+      },
+      "climate": {
+        "temperature_c": 23.8,
+        "humidity_pct": 41.0
+      },
+      "notes": "Sentinel node booted in zero-video logging mode. Monitoring irrigation and farmer attendance."
+    },
+    {
+      "id": "EVT-0002",
+      "timestamp": "2026-10-07T15:21:01.439591",
+      "display_time": "2026-10-07 15:21:01",
+      "event_type": "MANUAL_INSPECTION",
+      "title": "Manual Field Test",
+      "source": "Operator Console (GUI)",
+      "farmer_action": "Manual Diagnostic / Garden Check",
+      "gps": {
+        "coordinates": "-17.825166, 31.053028",
+        "status": "GPS: pyserial missing",
+        "location_name": "Harare Agricultural Node"
+      },
+      "climate": {
+        "temperature_c": 23.3,
+        "humidity_pct": 41.1
+      },
+      "notes": "Manual event logged from side panel to verify JSON file persistence."
+    },
+    {
+      "id": "EVT-0003",
+      "timestamp": "2026-10-07T21:51:48.283706",
+      "display_time": "2026-10-07 21:51:48",
+      "event_type": "FARMER_IN_GARDEN",
+      "title": "Farmer in Garden",
+      "source": "Camera Optical Motion Engine (CAM 01)",
+      "farmer_action": "Continuous Garden Presence (10s+ Activity)",
+      "gps": {
+        "coordinates": "-17.825166, 31.053028",
+        "status": "GPS: pyserial missing",
+        "location_name": "Harare Agricultural Node"
+      },
+      "climate": {
+        "temperature_c": 23.2,
+        "humidity_pct": 42.1
+      },
+      "notes": "Target tracking continuous for 10.0s. Farmer working in garden."
+    },
+    {
+      "id": "EVT-0004",
+      "timestamp": "2026-10-07T21:52:17.529058",
+      "display_time": "2026-10-07 21:52:17",
+      "event_type": "FARMER_IN_GARDEN",
+      "title": "Farmer in Garden",
+      "source": "Camera Optical Motion Engine (CAM 01)",
+      "farmer_action": "Continuous Garden Presence (10s+ Activity)",
+      "gps": {
+        "coordinates": "-17.825166, 31.053028",
+        "status": "GPS: pyserial missing",
+        "location_name": "Harare Agricultural Node"
+      },
+      "climate": {
+        "temperature_c": 23.4,
+        "humidity_pct": 42.1
+      },
+      "notes": "Target tracking continuous for 10.0s. Farmer working in garden."
+    },
+    {
+      "id": "EVT-0005",
+      "timestamp": "2026-10-07T21:52:45.033973",
+      "display_time": "2026-10-07 21:52:45",
+      "event_type": "FARMER_IN_GARDEN",
+      "title": "Farmer in Garden",
+      "source": "Camera Optical Motion Engine (CAM 01)",
+      "farmer_action": "Continuous Garden Presence (10s+ Activity)",
+      "gps": {
+        "coordinates": "-17.825166, 31.053028",
+        "status": "GPS: pyserial missing",
+        "location_name": "Harare Agricultural Node"
+      },
+      "climate": {
+        "temperature_c": 23.3,
+        "humidity_pct": 42.2
+      },
+      "notes": "Target tracking continuous for 10.0s. Farmer working in garden."
+    }
+  ]
+}
