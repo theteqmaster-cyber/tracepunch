@@ -1,0 +1,47 @@
+===================================================================
+TRACEPUNCH - VIDEO SCRIPTS FOR GOOGLE VIDS
+===================================================================
+
+-------------------------------------------------------------------
+OPTION A: FULL 2-MINUTE SPEAKER SCRIPT (Scene-by-Scene Copy/Paste)
+-------------------------------------------------------------------
+
+[SCENE 1: Introduction & Problem | 0:00 - 0:18]
+Hello, we are Team TracePunch from Zimbabwe. Smallholder farmers in GLOBALG.A.P. Option 2 group certification must prove every pesticide, fertilizer, and harvest activity at plot level. But current tools require smartphones, literacy, and internet - which they don't have. Paper is unverifiable. One gap fails the whole group.
+
+[SCENE 2: Solution Overview | 0:18 - 0:30]
+Our solution is TracePunch: an offline-first QR Punch Card Provenance System with two tiers.
+
+[SCENE 3: Tier 1 Field Cards & Node | 0:30 - 0:52]
+Tier 1 is Field Capture. Each farmer gets durable laminated QR cards representing their registered plots, water sources, approved inputs, and activities, with familiar icons. The device is a low-cost field node built on Raspberry Pi Pico, a 2D scanner, DS3231 RTC, MicroSD, and battery.
+
+[SCENE 4: Instant Scanning & Cryptographic Hashing | 0:52 - 1:08]
+The farmer just points and scans. The Pico gets the time, links it to the previous record via SHA-256 hash, and saves it. Immediate LED and buzzer feedback. 100% offline.
+
+[SCENE 5: Tier 2 Co-op Aggregation & Tamper Alert | 1:08 - 1:32]
+Tier 2 is Co-op Aggregation. Back at the collection point, nodes transfer data to a Raspberry Pi 4 hub over USB. The hub recalculates and validates the hash chain - this is our bonus tamper detection. Modified records are detected instantly and an audit alert is generated for the manager. Valid records are grouped under a unified Batch_ID.
+
+[SCENE 6: Cloud Batch-Sync | 1:32 - 1:45]
+Finally, when 4G is available, the hub batch-syncs to Google Sheets and Drive via Apps Script.
+
+[SCENE 7: Economics & Adaptability | 1:45 - 1:58]
+It costs only $27 per node, and one hub serves the whole cooperative. It scales by just printing new cards, and adapts to livestock or aquaculture by changing the icons.
+
+[SCENE 8: Conclusion & Call to Action | 1:58 - 2:05]
+TracePunch transforms a zero-literacy physical action into a verifiable digital audit trail. Thank you.
+
+-------------------------------------------------------------------
+OPTION B: 60-SECOND SHORTS / JUDGES PREVIEW SCRIPT
+-------------------------------------------------------------------
+
+[0-8s] HOOK:
+"Smallholder co-ops fail GLOBALG.A.P. Option 2 audits because paper records are lost or faked. And farmers have no smartphone, no internet."
+
+[8-25s] SOLUTION:
+"This is TracePunch. A $27 offline QR punch card system. Farmer gets laminated icons for plot, input, water. He just scans. Our Pico node timestamps with a battery RTC, hash-chains it with SHA-256, stores it. Green = OK, Red = invalid. No typing needed."
+
+[25-45s] AGGREGATION:
+"At the collection point, he docks to our Raspberry Pi Hub. The hub verifies the chain offline. If tampered? Flagged. If valid? Aggregated into one Batch_ID linking farm to buyer shipment. Syncs to Google Sheets when online."
+
+[45-60s] IMPACT:
+"Zero literacy barrier. Zero smartphone. Tamper-evident. One hub serves 50 farmers. We turn a punch card into a trusted audit trail."

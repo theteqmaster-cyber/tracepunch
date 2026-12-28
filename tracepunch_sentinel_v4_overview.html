@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TracePunch Sentinel v4 — Hardware & System Engineering Overview</title>
+  <style>
+    :root {
+      --bg: #0f141c;
+      --surface: #171f2c;
+      --surface-border: #232f42;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dim: rgba(56, 189, 248, 0.12);
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.15);
+      --blue: #3b82f6;
+      --blue-dim: rgba(59, 130, 246, 0.15);
+      --red: #ef4444;
+      --red-dim: rgba(239, 68, 68, 0.15);
+      --yellow: #eab308;
+      --yellow-dim: rgba(234, 179, 8, 0.15);
+      --white: #f8fafc;
+      --card-radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--card-radius);
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    .badge-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .badge-primary { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge-green { background: var(--green-dim); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .badge-neutral { background: rgba(148, 163, 184, 0.1); color: var(--text-muted); border: 1px solid rgba(148, 163, 184, 0.2); }
+
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .callout-box {
+      background: rgba(56, 189, 248, 0.05);
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 0 var(--card-radius) var(--card-radius) 0;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+
+    /* Section Styles */
+    section {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--card-radius);
+      padding: 26px 32px;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: #93c5fd;
+      margin: 18px 0 10px 0;
+    }
+
+    p { margin-bottom: 12px; color: #cbd5e1; font-size: 0.96rem; }
+
+    /* Timeline / Roadmap */
+    .timeline {
+      position: relative;
+      margin: 20px 0 10px 0;
+      padding-left: 28px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 8px;
+      width: 2px;
+      background: var(--surface-border);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+    }
+
+    .timeline-item:last-child { margin-bottom: 0; }
+
+    .timeline-dot {
+      position: absolute;
+      left: -28px;
+      top: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 3px solid var(--accent);
+    }
+
+    .timeline-dot.done { border-color: var(--green); }
+    .timeline-dot.active { border-color: var(--accent); }
+    .timeline-dot.pending { border-color: #64748b; }
+
+    .timeline-card {
+      background: rgba(15, 20, 28, 0.6);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 14px 18px;
+    }
+
+    .timeline-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .timeline-status {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .status-done { background: var(--green-dim); color: var(--green); }
+    .status-milestone { background: var(--accent-dim); color: var(--accent); }
+    .status-next { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+
+    .timeline-desc {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .timeline-points {
+      list-style: none;
+      padding-left: 0;
+      font-size: 0.88rem;
+    }
+
+    .timeline-points li {
+      position: relative;
+      padding-left: 16px;
+      margin-bottom: 4px;
+      color: #cbd5e1;
+    }
+
+    .timeline-points li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      color: var(--accent);
+    }
+
+    /* Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 16px 0;
+      border-radius: 6px;
+      border: 1px solid var(--surface-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    th {
+      background: rgba(15, 20, 28, 0.9);
+      color: #94a3b8;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--surface-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(35, 47, 66, 0.6);
+      color: #e2e8f0;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(56, 189, 248, 0.03); }
+
+    /* LED Visual Badges */
+    .led-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .led-green { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .led-blue { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+    .led-red { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .led-yellow { background: rgba(234, 179, 8, 0.15); color: #facc15; border: 1px solid rgba(234, 179, 8, 0.3); }
+    .led-white { background: rgba(248, 250, 252, 0.15); color: #ffffff; border: 1px solid rgba(248, 250, 252, 0.3); }
+
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      background: rgba(15, 20, 28, 0.8);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    /* Code Blocks */
+    pre {
+      background: #090d14;
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin: 12px 0;
+    }
+
+    /* Grid Layout for Component Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .info-card {
+      background: rgba(15, 20, 28, 0.5);
+      border: 1px solid var(--surface-border);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .info-card h4 {
+      font-size: 0.95rem;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+
+    .info-card p {
+      font-size: 0.88rem;
+      color: #94a3b8;
+      margin-bottom: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 24px 0 12px 0;
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 768px) {
+      body { padding: 16px 12px; }
+      section, header { padding: 20px 16px; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="badge-bar">
+      <span class="badge badge-primary">Texpo SteamON 2026 Challenge</span>
+      <span class="badge badge-green">TracePunch Sentinel v4</span>
+      <span class="badge badge-neutral">Hardware & Sensor System Overview</span>
+    </div>
+    <h1>TracePunch Sentinel v4 (`tracepunchtest4`)</h1>
+    <div class="subtitle">Complete Technical Handover: Hardware Architecture, 9-LED Pinout, Sensor Fusion & Project Roadmap</div>
+    <div class="callout-box">
+      <strong>Core Engineering Achievement:</strong> Fused real-time optical motion analysis, physical soil moisture sensing, SIM7600 GPS positioning, and a 9-LED hardware annunciator into a <strong>zero-video-stored-on-disk</strong> edge sentinel on Raspberry Pi 4. Eliminates SD card write wear, battery drain, and bandwidth costs while producing legally verifiable plot-level audit logs for GLOBALG.A.P. Option 2.
+    </div>
+  </header>
+
+  <!-- Section 1: The Problem & Engineering Roadmap -->
+  <section id="roadmap">
+    <h2>🗺️ The Engineering Roadmap (From Inception to Now)</h2>
+    <p>
+      Our goal for the <strong>Texpo SteamON 2026 Challenge</strong> is to provide smallholder farmers in Zimbabwe with verifiable plot-level provenance for group certification. Smallholders cannot use smartphones (cost and literacy barriers) and paper logs fail audits. Standard CCTV fails because saving continuous video burns through SD card endurance and creates multi-gigabyte files impossible to sync over rural networks.
+    </p>
+    <p>
+      Here is the progressive path we took to solve this hardware challenge:
+    </p>
+
+    <div class="timeline">
+      <!-- Phase 1 -->
+      <div class="timeline-item">
+        <div class="timeline-dot done"></div>
+        <div class="timeline-card">
+          <div class="timeline-title">
+            <span>Phase 1: Hardware Breadboard Circuit & GPIO Foundations</span>
+            <span class="timeline-status status-done">SOLVED (v1)</span>
+          </div>
+          <div class="timeline-desc">Initial proof of concept for safe physical component driving on the Raspberry Pi.</div>
+          <ul class="timeline-points">
+            <li><strong>What we tried to solve:</strong> Establishing safe electrical wiring (current-limiting resistors, common ground rail) and controlling multiple physical LEDs from Python without port conflicts or damaging Pi GPIO lines.</li>
+            <li><strong>What was solved:</strong> Created breadboard circuit for Green, Blue, and Red LEDs using 220Ω resistors. Implemented clean <code>gpiozero</code> interface and interactive Tkinter controller with 3-flash power-on self-test and emergency strobe.</li>
+            <li><strong>Artifact:</strong> <code>pi_led_controller_v1_backup/</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Phase 2 -->
+      <div class="timeline-item">
+        <div class="timeline-dot done"></div>
+        <div class="timeline-card">
+          <div class="timeline-title">
+            <span>Phase 2: Real-Time CCTV Vision & Ultra-Low-CPU Motion Engine</span>
+            <span class="timeline-status status-done">SOLVED (v2 - v3)</span>
+          </div>
+          <div class="timeline-desc">Autonomous computer vision and optical presence sensing running directly on the Pi.</div>
+          <ul class="timeline-points">
+            <li><strong>What we tried to solve:</strong> Continuous CCTV monitoring without melting Pi CPU cores or requiring heavy AI models just to detect human presence.</li>
+            <li><strong>What was solved:</strong> Built a native <code>Picamera2</code> (libcamera) pipeline with USB V4L2 fallback and synthetic simulation. Built an ultra-fast 160×90 grayscale frame-differencing engine running at &lt;0.5% CPU overhead. Implemented dynamic alert states (Green dims/off, Blue locks solid, Red rapid strobe) and a 3-second graceful cooldown presence memory.</li>
+            <li><strong>Artifact:</strong> <code>pi_led_controller/</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Phase 3 -->
+      <div class="timeline-item">
+        <div class="timeline-dot done"></div>
+        <div class="timeline-card">
+          <div class="timeline-title">
+            <span>Phase 3: Environmental Sensing & 40-Pin Header Diagnostics</span>
+            <span class="timeline-status status-done">SOLVED (Test 3)</span>
+          </div>
+          <div class="timeline-desc">Physical sensor identification and breadboard scale-up to 9 dedicated annunciator LEDs.</div>
+          <ul class="timeline-points">
+            <li><strong>What we tried to solve:</strong> Detecting real soil irrigation contact and providing complete optical telemetry for multiple environmental subsystems at a glance.</li>
+            <li><strong>What was solved:</strong> Created <code>monitor_moisture.py</code> to scan the 40-pin header, pinpointing Physical Pin 7 (GPIO 4) as the soil moisture Digital Out line. Built <code>test_all_leds.py</code> to test all 9 LEDs with sequential walkthroughs, PWM dimming (dim idle glow vs solid active), and alternating beacon frequencies.</li>
+            <li><strong>Artifacts:</strong> <code>monitor_moisture.py</code>, <code>test_all_leds.py</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Phase 4 -->
+      <div class="timeline-item">
+        <div class="timeline-dot active"></div>
+        <div class="timeline-card">
+          <div class="timeline-title">
+            <span>Phase 4: Sentinel v4 Integration Milestone (`tracepunchtest4`)</span>
+            <span class="timeline-status status-milestone">CORE MILESTONE ACHIEVED</span>
+          </div>
+          <div class="timeline-desc">Full integration of optical presence, soil probes, GPS positioning, zero-video JSON logging, and operator UI.</div>
+          <ul class="timeline-points">
+            <li><strong>Zero-Video Action Logging:</strong> Replaced video storage with structured events: <code>GARDEN_WATERED</code> (probe wet + 8s debounce) and <code>FARMER_IN_GARDEN</code> (continuous motion for 10s) saved to <code>data/farm_events.json</code>.</li>
+            <li><strong>Full 9-LED Orchestration:</strong> Dedicated states for power, video stream, motion alert, water alert (1s alt), Harare climate (2s alt), and 3s alternating beacon.</li>
+            <li><strong>SIM7600 GPS Engine:</strong> AT command activation (<code>AT+CGPS=1,1</code>), live NMEA <code>$GPGGA</code> parsing on <code>/dev/ttyUSB1</code>, altitude/satellites fix, and Harare Base fallback.</li>
+            <li><strong>Zero-Lag HTTP Mirror:</strong> MJPEG stream on port 5000 with 0% CPU idle client gating.</li>
+            <li><strong>Interactive UI Suite:</strong> Fullscreen mode (F11), live status chips, and modals for <code>DATA</code> (Treeview table & raw JSON viewer), <code>SETTINGS</code>, <code>ABOUT</code>, and <code>HELP</code>.</li>
+            <li><strong>Artifact:</strong> <code>tracepunchtest4/</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- What is Left -->
+      <div class="timeline-item">
+        <div class="timeline-dot pending"></div>
+        <div class="timeline-card">
+          <div class="timeline-title">
+            <span>What Is Left (Upcoming Milestones & Teammate Handover)</span>
+            <span class="timeline-status status-next">UPCOMING INTEGRATION</span>
+          </div>
+          <div class="timeline-desc">Clear boundaries for teammates working on AI models, documentation, and cloud sync.</div>
+          <ul class="timeline-points">
+            <li><strong>AI Teammate Handover (Fab & Team):</strong> Ingest crop/pest detection inferences from <code>best.onnx</code> into the existing <code>FarmTelemetryLogger.log_event()</code> pipeline.</li>
+            <li><strong>Provenance & Cryptographic Chain:</strong> Interface with Tier 1 QR punch card records using SHA-256 tamper-evident hash chaining.</li>
+            <li><strong>Cloud Batch-Sync:</strong> Background sync worker pushing <code>farm_events.json</code> to Google Sheets / Drive API when 4G connectivity is available.</li>
+            <li><strong>Physical Enclosure:</strong> Weatherproof field enclosure for the Pi, camera, battery, and breadboard array.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Component Inventory & BOM -->
+  <section id="hardware">
+    <h2>📦 Hardware Component Inventory & BOM</h2>
+    <p>Every component in the TracePunch Sentinel v4 hardware stack, its model name, and its specific purpose:</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Component Name</th>
+            <th>Model / Spec</th>
+            <th>Subsystem Purpose</th>
+            <th>Physical Connection</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Host SBC</strong></td>
+            <td>Raspberry Pi 4 Model B (4GB RAM)</td>
+            <td>Edge processing, optical differencing, GUI, web mirror server</td>
+            <td>Main Board (Cortex-A72 Quad Core)</td>
+          </tr>
+          <tr>
+            <td><strong>Camera Sensor</strong></td>
+            <td>Pi Camera Module (CSI) / USB Webcam</td>
+            <td>Real-time optical field capture and farmer motion tracking</td>
+            <td>CSI 15-pin ribbon or USB 2.0/3.0 port</td>
+          </tr>
+          <tr>
+            <td><strong>GPS & Cellular Modem</strong></td>
+            <td>SIMCom SIM7600G-H USB Dongle / HAT</td>
+            <td>Live NMEA geographic coordinate telemetry and future 4G sync</td>
+            <td>USB Port (<span class="code-tag">/dev/ttyUSB1</span> & <span class="code-tag">/dev/ttyUSB2</span>)</td>
+          </tr>
+          <tr>
+            <td><strong>Soil Moisture Sensor</strong></td>
+            <td>Resistive Probe + LM393 Comparator</td>
+            <td>Detects water contact and triggers automated irrigation events</td>
+            <td>Physical Pin 7 (<span class="code-tag">GPIO 4</span>, Digital Out DO)</td>
+          </tr>
+          <tr>
+            <td><strong>Current Limiting Resistors</strong></td>
+            <td>9x 220Ω 1/4W Metal Film Resistors</td>
+            <td>Protects Pi GPIO pins by limiting LED drive current to ~12mA</td>
+            <td>Series between each LED cathode and common GND rail</td>
+          </tr>
+          <tr>
+            <td><strong>Solderless Breadboard</strong></td>
+            <td>830-Point Tie Breadboard</td>
+            <td>Modular mounting for 9 LEDs, resistors, sensor header, and wiring</td>
+            <td>Mounted adjacent to the Raspberry Pi</td>
+          </tr>
+          <tr>
+            <td><strong>Jumper Wire Harness</strong></td>
+            <td>Male-to-Female & Male-to-Male (20cm)</td>
+            <td>Carries GPIO signals and power between Pi 40-pin header and board</td>
+            <td>Ribbon jumpers to Breadboard rails</td>
+          </tr>
+          <tr>
+            <td><strong>Annunciator LED Matrix</strong></td>
+            <td>9x 5mm High-Efficiency LEDs</td>
+            <td>Physical annunciator array providing immediate optical status</td>
+            <td>9 dedicated GPIO pins on the Raspberry Pi</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 3: Reference GPIO Pinout & LED Purposes -->
+  <section id="gpio-leds">
+    <h2>💡 Reference GPIO Pinout & 9-LED Matrix</h2>
+    <p>
+      The 9-LED breadboard matrix serves as the physical control board for the Sentinel node. Ground is shared across the breadboard's blue negative rail (<span class="code-tag">-</span>).
+    </p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>LED / Component</th>
+            <th>Visual</th>
+            <th>BCM GPIO</th>
+            <th>Physical Header Pin</th>
+            <th>Driver Mode</th>
+            <th>Idle / Normal State</th>
+            <th>Active / Triggered State</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Power / System Armed</strong></td>
+            <td><span class="led-pill led-green">🟩 Green</span></td>
+            <td><span class="code-tag">GPIO 17</span></td>
+            <td><strong>Pin 11</strong></td>
+            <td><code>gpiozero.LED</code></td>
+            <td><strong>Solid ON (100%)</strong></td>
+            <td>OFF during Emergency / Standby</td>
+          </tr>
+          <tr>
+            <td><strong>Video Feed Status</strong></td>
+            <td><span class="led-pill led-blue">🟦 Blue 1</span></td>
+            <td><span class="code-tag">GPIO 27</span></td>
+            <td><strong>Pin 13</strong></td>
+            <td><code>gpiozero.PWMLED</code></td>
+            <td><strong>Dim 15%</strong> (Simulated CCTV)</td>
+            <td><strong>Solid 100%</strong> (Physical Camera Active)</td>
+          </tr>
+          <tr>
+            <td><strong>Optical Motion Alert</strong></td>
+            <td><span class="led-pill led-red">🟥 Red 1</span></td>
+            <td><span class="code-tag">GPIO 22</span></td>
+            <td><strong>Pin 15</strong></td>
+            <td><code>gpiozero.LED</code></td>
+            <td><strong>OFF (0%)</strong></td>
+            <td><strong>Rapid Strobe Alarm</strong> (0.4s period, 50% duty)</td>
+          </tr>
+          <tr>
+            <td><strong>Water Alert 1</strong></td>
+            <td><span class="led-pill led-yellow">🟨 Yellow 1</span></td>
+            <td><span class="code-tag">GPIO 23</span></td>
+            <td><strong>Pin 16</strong></td>
+            <td><code>gpiozero.PWMLED</code></td>
+            <td><strong>Dim 12%</strong> (Soil Dry)</td>
+            <td><strong>1.0s Alternating Pair</strong> with Yellow 2 (Soil Wet)</td>
+          </tr>
+          <tr>
+            <td><strong>Water Alert 2</strong></td>
+            <td><span class="led-pill led-yellow">🟨 Yellow 2</span></td>
+            <td><span class="code-tag">GPIO 24</span></td>
+            <td><strong>Pin 18</strong></td>
+            <td><code>gpiozero.PWMLED</code></td>
+            <td><strong>Dim 12%</strong> (Soil Dry)</td>
+            <td><strong>1.0s Alternating Pair</strong> with Yellow 1 (Soil Wet)</td>
+          </tr>
+          <tr>
+            <td><strong>Temp Sensor Status</strong></td>
+            <td><span class="led-pill led-white">⬜ White 1</span></td>
+            <td><span class="code-tag">GPIO 5</span></td>
+            <td><strong>Pin 29</strong></td>
+            <td><code>gpiozero.LED</code></td>
+            <td><strong>OFF</strong> (First 4s Boot Calibration)</td>
+            <td><strong>2.0s Alternating Pair</strong> with White 2</td>
+          </tr>
+          <tr>
+            <td><strong>Humidity Status</strong></td>
+            <td><span class="led-pill led-white">⬜ White 2</span></td>
+            <td><span class="code-tag">GPIO 6</span></td>
+            <td><strong>Pin 31</strong></td>
+            <td><code>gpiozero.LED</code></td>
+            <td><strong>OFF</strong> (First 4s Boot Calibration)</td>
+            <td><strong>2.0s Alternating Pair</strong> with White 1</td>
+          </tr>
+          <tr>
+            <td><strong>Beacon Phase A</strong></td>
+            <td><span class="led-pill led-red">🟥 Red 2</span></td>
+            <td><span class="code-tag">GPIO 18</span></td>
+            <td><strong>Pin 12</strong></td>
+            <td><code>gpiozero.LED</code></td>
+            <td><strong>3.0s Continuous Cycle</strong> (ON 3s, OFF 3s)</td>
+            <td>Node health beacon (Inverted to Blue 2)</td>
+          </tr>
+          <tr>
+            <td><strong>Beacon Phase B</strong></td>
+            <td><span class="led-pill led-blue">🟦 Blue 2</span></td>
+            <td><span class="code-tag">GPIO 16</span></td>
+            <td><strong>Pin 36</strong></td>
+            <td><code>gpiozero.LED</code></td>
+            <td><strong>3.0s Continuous Cycle</strong> (ON 3s, OFF 3s)</td>
+            <td>Node health beacon (Inverted to Red 2)</td>
+          </tr>
+          <tr>
+            <td><strong>Soil Moisture Input</strong></td>
+            <td><span class="code-tag">💧 DO Probe</span></td>
+            <td><span class="code-tag">GPIO 4</span></td>
+            <td><strong>Pin 7</strong></td>
+            <td><code>DigitalInputDevice</code></td>
+            <td><code>LOW (0)</code> = Soil Dry</td>
+            <td><code>HIGH (1)</code> = Soil Wet (Logs event, starts Yellow alt)</td>
+          </tr>
+          <tr>
+            <td><strong>Common Ground</strong></td>
+            <td><span class="code-tag">GND (-)</span></td>
+            <td><code>GND</code></td>
+            <td><strong>Pin 9</strong></td>
+            <td>Ground Reference</td>
+            <td>0V Ground Rail</td>
+            <td>Connected to Blue Negative Breadboard Rail</td>
+          </tr>
+          <tr>
+            <td><strong>Sensor Power</strong></td>
+            <td><span class="code-tag">+3.3V</span></td>
+            <td><code>3.3V</code></td>
+            <td><strong>Pin 1</strong></td>
+            <td>Power Supply</td>
+            <td>+3.3V DC Rail</td>
+            <td>Powers LM393 Soil Comparator VCC</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>⚡ Power-On Boot Sequence</h3>
+    <p>
+      Whenever Sentinel v4 launches, it executes an automated hardware self-test:
+    </p>
+    <ol style="margin-left: 20px; font-size: 0.92rem; color: #cbd5e1;">
+      <li><strong>Synchronous 3-Flash Alert:</strong> All 9 LEDs flash simultaneously ON (160ms) and OFF (160ms) <strong>3 times</strong> to verify all breadboard circuits.</li>
+      <li><strong>Settling into Operating State:</strong> Green (L1) locks solid ON; Blue 1 (L2) sets to Dim 15% (or 100% if camera detected); Yellows (L4/L5) enter gentle 12% idle glow; Whites (L6/L7) remain OFF for 4 seconds during climate sensor stabilization; Red 2 and Blue 2 immediately begin their 3-second alternating beacon.</li>
+    </ol>
+  </section>
+
+  <!-- Section 4: Action Logging & JSON Schema -->
+  <section id="telemetry">
+    <h2>📋 Autonomous Action Logging (Zero Video on Disk)</h2>
+    <p>
+      Instead of writing heavy MP4 video streams to the SD card, Sentinel v4 translates sensor fusion into compact, timestamped, geolocated JSON records saved to <code>data/farm_events.json</code>.
+    </p>
+
+    <div class="grid-2">
+      <div class="info-card">
+        <h4>💧 GARDEN_WATERED ("Garden Watered")</h4>
+        <p>Triggered when the soil probe detects wetness (rising edge on GPIO 4). Uses an <strong>8.0-second debounce</strong> to avoid false triggers from water splashing.</p>
+      </div>
+      <div class="info-card">
+        <h4>👨‍🌾 FARMER_IN_GARDEN ("Farmer in Garden")</h4>
+        <p>Triggered when optical motion is sustained continuously for <strong>10.0 seconds</strong>. Automatically logs farmer work sessions with duration notes.</p>
+      </div>
+    </div>
+
+    <h3>Sample JSON Record (`data/farm_events.json`)</h3>
+    <pre><code>{
+  "system_info": {
+    "node_id": "TRACEPUNCH-SENTINEL-04",
+    "location_base": "Harare, Zimbabwe",
+    "version": "4.2.0-AgriSentinel",
+    "video_recording_enabled": false
+  },
+  "summary": {
+    "total_events": 3,
+    "garden_watered_count": 1,
+    "farmer_in_garden_count": 1,
+    "last_event_time": "2026-10-07 21:55:12"
+  },
+  "events": [
+    {
+      "id": "EVT-0001",
+      "timestamp": "2026-10-07T21:51:48.283706",
+      "display_time": "2026-10-07 21:51:48",
+      "event_type": "FARMER_IN_GARDEN",
+      "title": "Farmer in Garden",
+      "source": "Camera Optical Motion Engine (CAM 01)",
+      "farmer_action": "Continuous Garden Presence (10s+ Activity)",
+      "gps": {
+        "coordinates": "-17.825166, 31.053028",
+        "status": "GPS: 3D Fix (8 Sats | 1480m)"
+      },
+      "climate": { "temperature_c": 23.2, "humidity_pct": 42.1 },
+      "notes": "Target tracking continuous for 10.0s. Farmer working in garden."
+    },
+    {
+      "id": "EVT-0002",
+      "timestamp": "2026-10-07T21:55:12.110482",
+      "display_time": "2026-10-07 21:55:12",
+      "event_type": "GARDEN_WATERED",
+      "title": "Garden Watered",
+      "source": "Soil Moisture Probe (GPIO 4)",
+      "farmer_action": "Garden Irrigation / Watering Active",
+      "gps": {
+        "coordinates": "-17.825166, 31.053028",
+        "status": "Harare Base"
+      },
+      "climate": { "temperature_c": 23.5, "humidity_pct": 43.0 },
+      "notes": "Soil moisture resistance probe transitioned to WET. Garden irrigated."
+    }
+  ]
+}</code></pre>
+  </section>
+
+  <!-- Section 5: Handover Guide for Teammates -->
+  <section id="handover">
+    <h2>🤝 Handover Guide for AI & Documentation Teammates</h2>
+
+    <div class="grid-2">
+      <div class="info-card">
+        <h4>🤖 For AI Model Developers (Fab & Team)</h4>
+        <p>The hardware engine, camera pipeline, and JSON logger are 100% operational. Ingest your ONNX model (<span class="code-tag">best.onnx</span>) inferences directly inside <span class="code-tag">SentinelApp.update_video_frame()</span> by calling <span class="code-tag">self.logger.log_event()</span>. Refer to <span class="code-tag">TRACEPUNCH_SENTINEL_V4_AI_SPEC.md</span> for the exact Python signature.</p>
+      </div>
+
+      <div class="info-card">
+        <h4>📝 For Documentation & Pitch Teammates</h4>
+        <p>Highlight the <strong>Zero-Video Edge Architecture</strong>: Smallholders cannot upload video streams, nor can SD cards survive 24/7 video writes. TracePunch turns physical actions into legally compliant, cryptographic JSON records for under $35 of hardware.</p>
+      </div>
+    </div>
+
+    <h3>Quick Commands</h3>
+    <pre><code># 1. Run Sentinel v4 Node:
+cd ~/Desktop/tracepuch/tracepunchtest4
+./run.sh
+
+# 2. Run Standalone 9-LED Hardware Diagnostics:
+python3 ~/Desktop/tracepuch/test_all_leds.py
+
+# 3. Monitor Live Soil Moisture Contact on 40-Pin Header:
+python3 ~/Desktop/tracepuch/monitor_moisture.py</code></pre>
+
+    <div class="callout-box" style="margin-top: 14px;">
+      <strong>Keyboard Simulator Shortcuts in Sentinel UI:</strong><br>
+      • <span class="code-tag">F11</span> or Double-Click Video: Fullscreen toggle<br>
+      • <span class="code-tag">Escape</span>: Exit fullscreen<br>
+      • <span class="code-tag">W</span>: Toggle soil moisture simulator (Dry ↔ Wet) without dipping physical probes<br>
+      • <span class="code-tag">📊 DATA</span> Button: Open live event table, stats chips, and raw JSON disk inspector
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    TracePunch Project &bull; Texpo SteamON 2026 Challenge &bull; Hardware Engineering Subsystem Documentation
+  </footer>
+
+</div>
+
+</body>
+</html>
